@@ -1,13 +1,13 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{Server}=require('socket.io');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const page=read('mysterious.html').replace('</body>','<script src="/socket.io/socket.io.js"></script></body>');
-const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=u==='/'?[page,'text/html']:null;if(!f){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f[1]+'; charset=utf-8','cache-control':'no-cache'});r.end(f[0])});
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=u==='/'?[page,'text/html']:null;const au=/^\/(n\d+\.mp3)$/.exec(u),af=au&&path.join(__dirname,au[1]);if(af&&fs.existsSync(af)){r.writeHead(200,{'content-type':'audio/mpeg'});return fs.createReadStream(af).pipe(r)}if(!f){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f[1]+'; charset=utf-8','cache-control':'no-cache'});r.end(f[0])});
 const io=new Server(srv,{maxHttpBufferSize:2000}),rooms=new Map();
 const clean=(s,n=16)=>String(s||'').replace(/[<>]/g,'').trim().slice(0,n),idx=v=>Math.max(0,Math.min(11,v|0));
 function roles(n){const a=[...Array(n<=6?1:n<=11?2:3).fill('mafia'),'doctor','detective'];while(a.length<n)a.push('civilian');for(let i=n-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const list=R=>[...R.p].map(([id,p])=>({id,name:p.name,ready:p.ready,c:p.c,h:p.h,alive:p.alive}));
 const send=R=>io.to(R.code).emit('room',{code:R.code,host:R.host,size:R.size,phase:R.phase,players:list(R),done:R.done,goal:R.goal});
-const SPEED=+process.env.SPEED||1,house=i=>({x:-20+(i%5)*10,z:56+Math.floor(i/5)*12});
+const SPEED=+process.env.SPEED||1,house=i=>({x:[-38,-28,0,28,38][i%5],z:58+Math.floor(i/5)*12});
 function place(R,id){const p=R.p.get(id),h=house(p.home);Object.assign(p,{x:h.x,z:h.z,t:Date.now()});io.to(id).emit('fix',h)}
 function later(R,sec,f){clearTimeout(R.timer);R.timer=setTimeout(f,sec*1000/SPEED)}
 function night(R){R.phase='night';R.round=(R.round||0)+1;R.kill=null;R.safe=null;for(const[id,p]of R.p){p.acted=false;place(R,id)}send(R);step(R,0)}
