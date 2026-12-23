@@ -26,10 +26,18 @@ button{width:52px;height:52px;border:2px solid #e0b83a;border-radius:50%;backgro
 .no{animation:no .3s}@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 #mh.ok{color:#4cc274;font-size:26px;animation:pop .35s}
 .bar{grid-column:1/-1;height:26px;border:2px solid #e0b83a;border-radius:13px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#e0b83a 0 12px,#f2c230 12px 24px)}
+#menu{position:fixed;inset:0;display:grid;place-items:center;background:#0b0a12e6;z-index:7}
+.mc{display:flex;flex-direction:column;gap:8px;align-items:center;width:min(90vw,360px);max-height:92vh;overflow:auto}
+.mc h1{margin:0;color:#e0b83a;font:400 40px Lalezar,system-ui;letter-spacing:3px}.mc .b{width:220px}.mc label{display:flex;gap:8px;align-items:center}
+#gear{position:fixed;left:12px;top:64px}.b.on{background:#e0b83a;color:#111114}
 </style></head><body>
 <div class="p" id="t"><b>MYSTERIOUS</b> — لكل واحد سر</div><div class="p" id="w">الشارع</div>
 <div id="j"><div id="k"></div></div><div id="z"><button id="in" aria-label="قرّب">+</button><button id="out" aria-label="بعّد">−</button></div>
 <div class="p" id="pg">المهام 0/7</div><button class="b" id="go">ابدأ المهمة</button><div id="mg"><div id="card"><h3 id="mt" style="margin:0"></h3><div id="mh"></div><div id="area"></div><div id="hint" style="display:none;color:#f2c230;margin-bottom:8px"></div><button class="b" id="hb">💡 تلميح</button> <button class="b" id="x">إغلاق</button></div></div>
+<button class="b" id="gear">القائمة</button>
+<div id="menu"><div class="mc" id="main"><h1>MYSTERIOUS</h1><div>لكل واحد سر</div><button class="b on" id="play">العب</button><button class="b" id="online" style="display:none">أونلاين</button><button class="b" id="opt">الإعدادات</button></div>
+<div class="mc" id="sets" style="display:none"><h3 style="margin:0">الإعدادات</h3><div><button class="b" id="qh" style="width:auto">جودة عالية</button> <button class="b" id="ql" style="width:auto">جودة خفيفة</button></div>
+<label>الموسيقى <input type="range" id="mv" min="0" max="100"></label><label>المؤثرات <input type="range" id="sv" min="0" max="100"></label><button class="b" id="back">رجوع</button></div></div>
 <div id="r">📱 لف الموبايل بالعرض</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -173,9 +181,9 @@ const $=i=>document.getElementById(i),KIND=['order','order','memory','memory','o
 let near=null,open=false,run=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function btn(text,color,fn){const b=document.createElement('button');b.textContent=text;b.style.background=color;b.onclick=()=>fn(b);$('area').appendChild(b);return b}
-function shake(el){el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
+function shake(el){sfx('bad');el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
 function close(){open=false;run++;$('mg').style.display='none'}
-function win(t){t.done=true;t.m.material.color.set(0x4cc274);t.icon.material=done;t.beam.visible=false;$('mh').className='ok';const n=tasks.filter(q=>q.done).length;$('pg').textContent='المهام '+n+'/'+tasks.length+(n===tasks.length?' ✔ خلصت كلها':'');$('mh').textContent='تمام! المهمة خلصت';const r=++run;setTimeout(()=>{if(r===run)close()},800)}
+function win(t){sfx('win');t.done=true;t.m.material.color.set(0x4cc274);t.icon.material=done;t.beam.visible=false;$('mh').className='ok';const n=tasks.filter(q=>q.done).length;$('pg').textContent='المهام '+n+'/'+tasks.length+(n===tasks.length?' ✔ خلصت كلها':'');$('mh').textContent='تمام! المهمة خلصت';const r=++run;setTimeout(()=>{if(r===run)close()},800)}
 function start(t){open=true;run++;for(const c in keys)keys[c]=0;J.x=J.y=0;$('mg').style.display='grid';$('mt').textContent=t.n;const A=$('area');A.innerHTML='';$('mh').className='';const kind=t.kind||KIND[tasks.indexOf(t)];$('hint').style.display='none';$('hint').textContent={order:'ابدأ بأصغر رقم، ودوّر على اللي بعده قبل ما تدوس. غلطة واحدة بترجّعك.',wires:'اللون هو مفتاحك، والسلك بيبدأ من ناحية وبيخلص في التانية.',memory:'قول أسامي الألوان بصوت واطي وهي بتنوّر.',hold:'الصبر مهم هنا… شوف الشريط بيعمل إيه لما تسيب.',switch:'المفتاح ما بيأثرش على نفسه بس. جرّب تبدأ من الأطراف.'}[kind];
 if(kind==='hold'){A.style.gridTemplateColumns='1fr';$('mh').textContent='دوس وفضل ضاغط لحد ما الشريط يتملي';const bar=document.createElement('div');bar.className='bar';const f=document.createElement('i');bar.appendChild(f);A.appendChild(bar);let down=false,v=0;const r=run,b=btn('اضغط باستمرار','#e8dcc0',()=>{});
 b.style.touchAction='none';b.onpointerdown=e=>{down=true;b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>down=false;b.oncontextmenu=e=>e.preventDefault();
@@ -212,16 +220,35 @@ function badge(ch,col){const c=document.createElement('canvas');c.width=c.height
 const todo=badge('!','#f2c230'),done=badge('✓','#4cc274'),beam=new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending});
 for(const t of tasks){t.icon=new THREE.Sprite(todo);t.icon.scale.set(1.1,1.1,1);S.add(t.icon);t.beam=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,2.2,24,1,true),beam);t.beam.position.set(t.x,1.2,t.z);S.add(t.beam)}
 document.getElementById('pg').textContent='المهام 0/'+tasks.length;
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+/* menu, settings, sound */
+let paused=true,ac=null,mg,fg,nextStep=0;const cfg={q:'high',m:50,s:70};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('myst')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('myst',JSON.stringify(cfg))}catch(e){}},el=i=>document.getElementById(i);
+function tone(f,dur,type,out,vol,delay=0){const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.4,dur*.3));g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}
+function sfx(k){if(!ac)return;if(k==='step')tone(90+Math.random()*30,.09,'triangle',fg,.25);else if(k==='door'){tone(160,.5,'sawtooth',fg,.08);tone(240,.45,'sine',fg,.15,.12)}else if(k==='win')[523,659,784,1047].forEach((f,i)=>tone(f,.35,'sine',fg,.3,i*.1));else if(k==='bad')tone(110,.25,'square',fg,.15);else tone(660,.07,'sine',fg,.2)}
+const CHORDS=[[110,165,262],[87,175,220],[98,147,233],[82,165,247]];let bar=0;
+function audio(){if(ac){ac.resume();return}const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;ac=new A();mg=ac.createGain();fg=ac.createGain();mg.connect(ac.destination);fg.connect(ac.destination);volumes();
+const music=()=>{if(ac.state==='running'){const c=CHORDS[bar++%4];c.forEach(f=>tone(f,3.8,'sine',mg,.12));tone(c[2]*2,1.2,'triangle',mg,.05,1.6)}setTimeout(music,3400)};music()}
+function volumes(){el('mv').value=cfg.m;el('sv').value=cfg.s;if(ac){mg.gain.value=cfg.m/100;fg.gain.value=cfg.s/100}}
+function quality(){const low=cfg.q==='low';R.setPixelRatio(low?.9:Math.min(devicePixelRatio,2));sun.castShadow=!low;for(const l of lamps)l.visible=!low;el('qh').className=low?'b':'b on';el('ql').className=low?'b on':'b';size()}
+function menu(show){paused=show;el('menu').style.display=show?'grid':'none';el('main').style.display='flex';el('sets').style.display='none';el('online').style.display=globalThis.openOnline?'':'none';for(const c in keys)keys[c]=0;J.x=J.y=0}
+el('play').onclick=()=>menu(false);el('gear').onclick=()=>menu(true);el('online').onclick=()=>{menu(false);globalThis.openOnline()};
+el('opt').onclick=()=>{el('main').style.display='none';el('sets').style.display='flex'};el('back').onclick=()=>menu(true);
+el('qh').onclick=()=>{cfg.q='high';quality();save()};el('ql').onclick=()=>{cfg.q='low';quality();save()};
+el('mv').oninput=e=>{cfg.m=+e.target.value;volumes();save()};el('sv').oninput=e=>{cfg.s=+e.target.value;volumes();save()};
+addEventListener('pointerdown',audio);addEventListener('keydown',audio);addEventListener('click',e=>{if(e.target.tagName==='BUTTON')sfx('click')});
+addEventListener('load',()=>el('online').style.display=globalThis.openOnline?'':'none');
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);volumes();quality();
 const where=document.getElementById('w'),clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
-let x=open?0:J.x+((keys.KeyD||0)-(keys.KeyA||0)),z=open?0:J.y+((keys.KeyS||0)-(keys.KeyW||0));const l=Math.max(1,Math.hypot(x,z)),a=Math.min(1,dt*12);
+let x=open||paused?0:J.x+((keys.KeyD||0)-(keys.KeyA||0)),z=open||paused?0:J.y+((keys.KeyS||0)-(keys.KeyW||0));const l=Math.max(1,Math.hypot(x,z)),a=Math.min(1,dt*12);
 vx+=(x/l*9-vx)*a;vz+=(z/l*9-vz)*a;const p=P.position;
 if(!hit(p.x+vx*dt,p.z))p.x+=vx*dt;if(!hit(p.x,p.z+vz*dt))p.z+=vz*dt;
 const s=Math.hypot(vx,vz);if(s>.5){P.rotation.y=Math.atan2(vx,vz);t+=dt*12}const sw=s>.5?Math.sin(t)*.7:0;P.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);P.arms.forEach((l,i)=>l.rotation.x=(i?sw:-sw)*.8);if(open)P.arms.forEach((l,i)=>l.rotation.x=-1.2+Math.sin(clock.elapsedTime*11+i*3)*.35);
 for(const k of tasks){k.icon.position.set(k.x,2.9+Math.sin(clock.elapsedTime*3+k.x)*.2,k.z);k.beam.scale.x=k.beam.scale.z=1+Math.sin(clock.elapsedTime*4)*.12}
 P.position.y=s>.5?Math.abs(Math.cos(t))*.07:Math.sin(clock.elapsedTime*2.5)*.02;
-let here='الشارع';for(const q of places){const inside=Math.abs(p.x-q.x)<q.w/2&&Math.abs(p.z-q.z)<q.d/2;const behind=Math.abs(p.x-q.x)<q.w/2+3&&p.z<q.z&&p.z>q.z-q.d/2-9;q.top.forEach(m=>m.visible=!inside&&!behind);if(inside)here=q.name}if(Math.abs(p.x)<15&&Math.abs(p.z)<11)here='الميدان';for(const q of doors){q.o+=((Math.hypot(p.x-q.cx,p.z-q.cz)<4.5?1:0)-q.o)*Math.min(1,dt*6);for(const l of q.leaves){const off=l.k*(q.hw/2+q.o*q.hw*.85);if(q.alongZ)l.m.position.z=q.cz+off;else l.m.position.x=q.cx+off}}
+let here='الشارع';for(const q of places){const inside=Math.abs(p.x-q.x)<q.w/2&&Math.abs(p.z-q.z)<q.d/2;const behind=Math.abs(p.x-q.x)<q.w/2+3&&p.z<q.z&&p.z>q.z-q.d/2-9;q.top.forEach(m=>m.visible=!inside&&!behind);if(inside)here=q.name}if(Math.abs(p.x)<15&&Math.abs(p.z)<11)here='الميدان';for(const q of doors){const nd=Math.hypot(p.x-q.cx,p.z-q.cz)<4.5;if(nd&&!q.was)sfx('door');q.was=nd;q.o+=((Math.hypot(p.x-q.cx,p.z-q.cz)<4.5?1:0)-q.o)*Math.min(1,dt*6);for(const l of q.leaves){const off=l.k*(q.hw/2+q.o*q.hw*.85);if(q.alongZ)l.m.position.z=q.cz+off;else l.m.position.x=q.cx+off}}
+if(Math.hypot(vx,vz)>2&&clock.elapsedTime>nextStep){sfx('step');nextStep=clock.elapsedTime+.3}
 near=null;for(const k of tasks){k.m.scale.setScalar(1+Math.sin(clock.elapsedTime*4)*.1);if(Math.hypot(p.x-k.x,p.z-k.z)<1.6){here+=' • '+k.n+(k.done?' ✔':'');if(!k.done)near=k}}$('go').style.display=near&&!open?'block':'none';
 drops.forEach((d,i)=>{const t=(clock.elapsedTime*.8+i/48*3)%1,a=i*Math.PI/4,r=.2+t*2;d.position.set(Math.cos(a)*r,2.3+t*1.6-t*t*3.1,-4+Math.sin(a)*r)});
 [...spots].sort((m,n)=>Math.hypot(m.x-p.x,m.z-p.z)-Math.hypot(n.x-p.x,n.z-p.z)).slice(0,6).forEach((q,i)=>lamps[i].position.set(q.x,q.y,q.z));

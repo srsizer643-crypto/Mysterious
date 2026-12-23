@@ -1,6 +1,6 @@
 (()=>{const io_=io(),COATS=[0x17171b,0xd64541,0x2f66c4,0x2e9e6a,0xf5f2ea,0x8e3b8e,0xe8903a,0x3fa7d6,0x7a5230,0xff6f91,0x6b6f7a,0x8ccf6b,0x1f7a7a,0xc9a227,0x5b4bb0];
 const el=(tag,text,par,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;par.appendChild(e);return e};
-const box=el('div','',document.body);box.style.cssText='position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:8';
+const box=el('div','',document.body);box.style.cssText='position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:8';
 const card=el('div','',box);card.style.cssText='background:#111114;border:2px solid #e0b83a;border-radius:18px;padding:14px;width:min(92vw,440px);max-height:90vh;overflow:auto;text-align:center';
 const inp=ph=>{const i=el('input','',card);i.placeholder=ph;i.style.cssText='width:80%;margin:4px;padding:8px;border-radius:10px;font:18px Lalezar,system-ui;text-align:center;user-select:text';return i};
 el('h3','MYSTERIOUS',card);const name=inp('اسمك'),codeI=inp('كود الأوضة');codeI.inputMode='numeric';
@@ -8,6 +8,7 @@ const bar=el('div','',card),b=(t,f,par=bar)=>{const e=el('button',t,par,'b');e.s
 const mk=b('أوضة جديدة',()=>io_.emit('create',name.value)),jn=b('ادخل',()=>io_.emit('join',{code:codeI.value.trim(),name:name.value}));
 const info=el('div','',card),msg=el('div','',card);msg.style.color='#f2c230';
 const rd=b('جاهز',()=>io_.emit('ready')),st=b('ابدأ',()=>io_.emit('start'));rd.style.display=st.style.display='none';
+globalThis.openOnline=()=>box.style.display='grid';b('رجوع',()=>box.style.display='none',card);
 const others=new Map(),colors=new Map();
 const drop=id=>{const o=others.get(id);if(o){S.remove(o.g);others.delete(id)}};
 io_.on('err',t=>msg.textContent=t);
