@@ -52,7 +52,7 @@ body .p2 input:focus{border-color:var(--g)}
 <div id="j"><div id="k"></div></div><div id="z"><button id="in" aria-label="قرّب">+</button><button id="out" aria-label="بعّد">−</button></div>
 <div class="p" id="pg">المهام 0/7</div><button class="b" id="go">ابدأ المهمة</button><div id="mg"><div id="card"><h3 id="mt" style="margin:0"></h3><div id="mh"></div><div id="area"></div><div id="hint" style="display:none;color:#f2c230;margin-bottom:8px"></div><button class="b" id="hb"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f2c230"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2zM9 20h6v2H9z"/></svg> تلميح</button> <button class="b" id="x">إغلاق</button></div></div>
 <button class="b" id="gear">القائمة</button>
-<div id="menu"><div class="mc" id="main"><h1>MYSTERIOUS</h1><small style="color:#8a8780">v11</small><div>لكل واحد سر</div><div id="diag" style="color:#ff8a80;font-size:14px;direction:ltr"></div><button class="b on" id="play">العب</button><button class="b" id="opt">الإعدادات</button></div>
+<div id="menu"><div class="mc" id="main"><h1>MYSTERIOUS</h1><small style="color:#8a8780">v12</small><div>لكل واحد سر</div><div id="diag" style="color:#ff8a80;font-size:14px;direction:ltr"></div><button class="b on" id="play">العب</button><button class="b" id="opt">الإعدادات</button></div>
 <div class="mc" id="sets" style="display:none"><h3 style="margin:0">الإعدادات</h3><div><button class="b" id="qh" style="width:auto">جودة عالية</button> <button class="b" id="ql" style="width:auto">جودة خفيفة</button></div>
 <label>الموسيقى <input type="range" id="mv" min="0" max="100"></label><label>المؤثرات <input type="range" id="sv" min="0" max="100"></label><div><button class="b" id="la" style="width:auto">العربية</button> <button class="b" id="le" style="width:auto">English</button></div><button class="b" id="back">رجوع</button></div></div>
 <div id="r">📱 لف الموبايل بالعرض</div>
@@ -259,7 +259,7 @@ function quality(){const low=cfg.q==='low';R.setPixelRatio(low?.9:Math.min(devic
 function menu(show){paused=show;el('menu').style.display=show?'grid':'none';el('main').style.display='flex';el('sets').style.display='none';for(const c in keys)keys[c]=0;J.x=J.y=0}
 el('play').onclick=()=>{if(globalThis.openLobby){el('menu').style.display='none';openLobby();return}
 const why=typeof io==='undefined'?'NO SERVER (socket.io not loaded)':![...document.scripts].some(q=>q.src.endsWith('/net.js'))?'server.js is old: net.js not added':'net.js did not start';
-el('diag').textContent='v11: '+why+' | '+(ERR.join(' | ')||'no script error')};el('gear').onclick=()=>menu(true);
+el('diag').textContent='v12: '+why+' | '+(ERR.join(' | ')||'no script error')};el('gear').onclick=()=>menu(true);
 el('opt').onclick=()=>{el('main').style.display='none';el('sets').style.display='flex'};el('back').onclick=()=>menu(true);
 el('qh').onclick=()=>{cfg.q='high';quality();save()};el('ql').onclick=()=>{cfg.q='low';quality();save()};
 el('mv').oninput=e=>{cfg.m=+e.target.value;volumes();save()};el('sv').oninput=e=>{cfg.s=+e.target.value;volumes();save()};
@@ -352,8 +352,15 @@ function drawGame(){const me=room.players.find(p=>p.id===so.id),alive=me&&me.ali
  btn(acts,T('المهام','Missions'),()=>{show(mis,mis.style.display==='none');missions()});if(role==='mafia'||!alive)btn(acts,T('شات','Chat'),()=>{show(modal,true);modal.textContent='';chatUI(modal);btn(modal,T('إغلاق','Close'),()=>show(modal,false))})}
 function missions(){mis.textContent='';el('b',mis,role==='mafia'?T('مهام للتمويه','Fake missions'):T('مهامك','Your missions'));for(const t of tasks){const d=el('div',mis,(t.done?'✓ ':'• ')+t.n+' — '+(places.find(q=>Math.abs(t.x-q.x)<q.w/2&&Math.abs(t.z-q.z)<q.d/2)||{name:''}).name);d.style.cssText='text-align:start;font-size:13px;color:'+(t.done?'#4cc274':'#fff6d8')}}
 let meetOn=false,voted=false;
-function meeting(by){if(by!=null){modal.by=by;voted=false}meetOn=true;show(modal,true);modal.textContent='';el('h3',modal,T('اجتماع طارئ — ','Emergency meeting — ')+modal.by);const me=room.players.find(p=>p.id===so.id);
- if(me&&me.alive&&!voted){for(const p of room.players.filter(p=>p.alive))btn(modal,p.name,()=>{voted=true;so.emit('vote',p.id);meeting()});btn(modal,T('تخطي','Skip'),()=>{voted=true;so.emit('vote','skip');meeting()})}else el('div',modal,T('مستني التصويت','Waiting for votes'));chatUI(modal)}
+let by_='',bubbles=[];
+const meetCam=c=>{const n=seats.length,r=n<=5?3:n<=10?4.5:6;c.position.set(r*.55,r*1.3+4,Z+r*1.6+5);c.lookAt(r*.55,.8,Z)};
+function seatMeet(){const a=room.players.filter(p=>p.alive);sig='';buildTable(a.length);a.forEach((p,i)=>{const q=seats[i];if(!q)return;q.id=p.id;const g=makeChar(COL[p.c],COL[p.h]);g.position.set(q.x,.1,q.z);g.rotation.y=q.a+Math.PI;g.legs.forEach(l=>l.rotation.x=-1.4);table.add(g);
+ const tx=textTex(384,90,p.name,x=>{x.fillStyle='#000a';x.fillRect(0,0,384,90);x.fillStyle='#e8bd4a';x.font='50px Changa';x.fillText(p.name,192,48,360)}),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx}));sp.position.set(q.x,3.1,q.z);sp.scale.set(2,.47,1);table.add(sp)})}
+function bubble(id,text){const q=seats.find(q=>q.id===id);if(!q)return;const tx=textTex(640,160,text,g=>{g.fillStyle='#fff8e6';g.fillRect(0,0,640,160);g.fillStyle='#14131c';g.font='52px Changa';g.fillText(text,320,82,610)}),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.position.set(q.x,4,q.z);sp.scale.set(4.2,1.05,1);table.add(sp);setTimeout(()=>table.remove(sp),4000)}
+function meeting(by){if(by!=null){by_=by;voted=false;seatMeet();globalThis.camHook=meetCam;for(const id of['t','j','z','pg','w'])document.getElementById(id).style.display='none'}meetOn=true;show(acts,false);
+ const typing=document.activeElement?.value||'';show(side,true);side.textContent='';el('b',side,T('المناقشة','Discussion'));const me=room.players.find(p=>p.id===so.id);
+ chatUI(side);const inp=side.querySelector('input');inp.value=typing;if(typing)inp.focus();
+ if(me&&me.alive&&!voted){el('div',side,T('صوّت على مين؟','Vote for who?'),'row');for(const p of room.players.filter(p=>p.alive&&p.id!==so.id))btn(side,p.name,()=>{voted=true;so.emit('vote',p.id);meeting()});btn(side,T('تخطي','Skip'),()=>{voted=true;so.emit('vote','skip');meeting()})}else el('div',side,me?.alive?T('مستني التصويت','Waiting for votes'):T('إنت شبح، بتتفرج بس','You are a ghost'),'row')}
 let turn=null,myHome=0,homes=[],night=false;const signs=[],sleepers=[];
 const say=(t,id)=>{let b=document.getElementById('nar');if(!b){b=el('div',document.body);b.id='nar';b.style.cssText='position:fixed;left:0;right:0;top:28%;text-align:center;font:700 30px Changa,sans-serif;color:#ffe08a;text-shadow:0 3px 14px #000;pointer-events:none;z-index:5;background:linear-gradient(90deg,#0000,#000c,#0000);padding:14px'}
  b.textContent=t;b.style.display='block';b.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)',offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:4000,fill:'forwards'});
@@ -365,8 +372,8 @@ function setHomes(d){for(const o of[...signs,...sleepers])S.remove(o);signs.leng
 function sleepersShow(v){for(const o of sleepers)S.remove(o);sleepers.length=0;if(!v)return;for(const h of homes){const p=room.players.find(p=>p.id===h.id);if(h.i===myHome||!p||!p.alive)continue;const q=HOMES[h.i],g=makeChar(COL[h.c],COL[h.h]);g.rotation.x=-1.57;g.position.set(q.x-1.6,.95,q.z+1.3);S.add(g);sleepers.push(g)}}
 const pose=()=>{const asleep=night&&!turn&&room.players.find(p=>p.id===so.id)?.alive;P.rotation.x=asleep?-1.57:0;if(asleep){P.position.y=.95;const q=HOMES[myHome];P.position.x=q.x-1.6;P.position.z=q.z+1.3}};
 const nearHome=()=>homes.find(h=>Math.hypot(HOMES[h.i].x-P.position.x,HOMES[h.i].z-P.position.z)<4);
-so.on('night',d=>{const was=turn;night=true;globalThis.camHook=pose;close();show(mis,false);show(modal,false);dark(true);for(const id of[...others.keys()])if(d.step!=='mafia')drop(id);
- turn=d.mine?d.step:null;paused=!d.mine;if(d.mine){const q=HOMES[myHome];P.position.set(q.x,0,q.z)}sleepersShow(d.mine);globalThis.openRoofs=true;
+so.on('night',d=>{const was=turn;night=true;globalThis.camHook=pose;close();show(mis,false);show(modal,false);dark(true);for(const id of[...others.keys()])if(d.step!=='mafia'&&!ghost)drop(id);
+ turn=d.mine?d.step:null;const ghost=!room.players.find(p=>p.id===so.id)?.alive;paused=!d.mine&&!ghost;if(d.mine){const q=HOMES[myHome];P.position.set(q.x,0,q.z)}sleepersShow(d.mine);globalThis.openRoofs=true;
  say({sleep:T('المدينة نامت','The city sleeps'),mafia:T('يستيقظ المافيا ويختار ضحيته','The Mafia wakes and picks a victim'),doctor:T('يستيقظ الطبيب ليحمي شخصًا','The Doctor wakes to protect someone'),detective:T('يستيقظ المحقق ليفحص شخصًا','The Detective wakes to inspect someone')}[d.step],{sleep:1,mafia:2,doctor:3,detective:4}[d.step]);drawGame()});
 so.on('morning',d=>{night=false;turn=null;paused=false;globalThis.openRoofs=false;pose();globalThis.camHook=null;dark(false);sleepersShow(false);for(const id of[...others.keys()])drop(id);P.position.y=0;
  say(T('لقد أتى الصباح','Morning has come'),5);setTimeout(()=>say(d.name?T('لقد تم قتل ','Killed: ')+d.name:T('لم يمت أحد الليلة','No one died tonight'),d.name?6:7),4200);drawGame()});
@@ -376,14 +383,14 @@ globalThis.openLobby=()=>{side.open=true;paused=true;hud(false);globalThis.camHo
 globalThis.onLang=()=>draw();globalThis.onTask=i=>so.emit('task',i);
 so.on('err',k=>toast(tr(k)));so.on('note',k=>toast(tr(k)));
 so.on('room',r=>{if(!r.size){toast(T('ملف server.js على GitHub قديم','server.js on GitHub is old'));return}room=r;if(!inGame){seatPlayers();draw()}else{for(const id of others.keys())if(!r.players.some(p=>p.id===id&&p.alive))drop(id);drawGame();if(meetOn)meeting()}});
-so.on('role',d=>{setHomes(d);role=d.role;inGame=true;log=[];reset();side.open=false;show(side,false);show(modal,false);globalThis.camHook=null;paused=false;hud(true);document.getElementById('gear').style.display='none';P.position.set(d.x,0,d.z);paused=true;toast(T('دورك: ','Your role: ')+tr(d.role)+(d.team.length?' ('+d.team.join('، ')+')':''))});
+so.on('role',d=>{setHomes(d);if(room.host===so.id)so.emit('map',{walls:walls.map(a=>a.map(v=>+v.toFixed(2))),spots:tasks.map(t=>[t.x,t.z])});role=d.role;inGame=true;log=[];reset();side.open=false;show(side,false);show(modal,false);globalThis.camHook=null;paused=false;hud(true);document.getElementById('gear').style.display='none';P.position.set(d.x,0,d.z);paused=true;toast(T('دورك: ','Your role: ')+tr(d.role)+(d.team.length?' ('+d.team.join('، ')+')':''))});
 so.on('pos',d=>{let o=others.get(d.id);if(!o){const p=room.players.find(p=>p.id===d.id);if(!p)return;const g=makeChar(COL[p.c],COL[p.h]);g.position.set(d.x,0,d.z);S.add(g);others.set(d.id,o={g})}o.d=d});
 so.on('gone',drop);so.on('fix',d=>P.position.set(d.x,0,d.z));
 so.on('meet',d=>{say(T('تم دق الجرس، تجمعوا للمناقشة','Gather to discuss'),8);paused=true;close();show(mis,false);log=[];meeting(d.by)});
-so.on('result',d=>{meetOn=false;paused=false;show(modal,false);say(d.name?T('خرج ','Out: ')+d.name+' — '+T('كان ','was ')+tr(d.role):T('محدش خرج','No one was out'),d.name?{mafia:9,civilian:10,doctor:11,detective:12}[d.role]:13)});
+so.on('result',d=>{meetOn=false;paused=false;show(modal,false);show(side,false);globalThis.camHook=null;hud(true);document.getElementById('gear').style.display='none';say(d.name?T('خرج ','Out: ')+d.name+' — '+T('كان ','was ')+tr(d.role):T('محدش خرج','No one was out'),d.name?{mafia:9,civilian:10,doctor:11,detective:12}[d.role]:13)});
 so.on('end',d=>{say(d.w==='mafia'?T('فازت المافيا','Mafia wins'):T('فاز المواطنون','Civilians win'),d.w==='mafia'?14:15);inGame=false;globalThis.openRoofs=false;night=false;turn=null;dark(false);sleepersShow(false);P.rotation.x=0;globalThis.camHook=null;meetOn=false;paused=true;close();show(acts,false);show(mis,false);for(const id of[...others.keys()])drop(id);hud(false);show(modal,true);modal.textContent='';el('h2',modal,d.w==='mafia'?T('المافيا كسبت','Mafia wins'):T('المواطنين كسبوا','Civilians win'));for(const[n,r]of d.roles)el('div',modal,n+' — '+tr(r));
  btn(modal,T('رجوع للوبي','Back to lobby'),()=>{show(modal,false);sig='';openLobby();seatPlayers()})});
-so.on('chat',m=>{log.push(m);if(meetOn)meeting();else if(!inGame){tab='chat';if(document.activeElement.tagName!=='INPUT')draw()}else toast(m.name+': '+m.text)});
+so.on('chat',m=>{log.push(m);if(meetOn)bubble(m.id,m.text);if(meetOn)meeting();else if(!inGame){tab='chat';if(document.activeElement.tagName!=='INPUT')draw()}else toast(m.name+': '+m.text)});
 so.on('disconnect',()=>toast(T('الاتصال فصل، حدّث الصفحة','Disconnected, refresh')));
 let n=0;setInterval(()=>{if(inGame)so.emit('move',{x:P.position.x,z:P.position.z,a:P.rotation.y})},100);
 (function f(){requestAnimationFrame(f);n+=.2;for(const{g,d}of others.values()){const dx=d.x-g.position.x,dz=d.z-g.position.z,w=Math.hypot(dx,dz)>.08?Math.sin(n)*.6:0;g.position.x+=dx*.25;g.position.z+=dz*.25;g.rotation.y=d.a;g.legs.forEach((l,i)=>l.rotation.x=i?-w:w)}})()})();
