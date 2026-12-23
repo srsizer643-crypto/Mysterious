@@ -1,0 +1,25 @@
+(()=>{const io_=io(),COATS=[0x17171b,0xd64541,0x2f66c4,0x2e9e6a,0xf5f2ea,0x8e3b8e,0xe8903a,0x3fa7d6,0x7a5230,0xff6f91,0x6b6f7a,0x8ccf6b,0x1f7a7a,0xc9a227,0x5b4bb0];
+const el=(tag,text,par,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;par.appendChild(e);return e};
+const box=el('div','',document.body);box.style.cssText='position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:8';
+const card=el('div','',box);card.style.cssText='background:#111114;border:2px solid #e0b83a;border-radius:18px;padding:14px;width:min(92vw,440px);max-height:90vh;overflow:auto;text-align:center';
+const inp=ph=>{const i=el('input','',card);i.placeholder=ph;i.style.cssText='width:80%;margin:4px;padding:8px;border-radius:10px;font:18px Lalezar,system-ui;text-align:center;user-select:text';return i};
+el('h3','MYSTERIOUS',card);const name=inp('اسمك'),codeI=inp('كود الأوضة');codeI.inputMode='numeric';
+const bar=el('div','',card),b=(t,f,par=bar)=>{const e=el('button',t,par,'b');e.style.margin='4px';e.onclick=f;return e};
+const mk=b('أوضة جديدة',()=>io_.emit('create',name.value)),jn=b('ادخل',()=>io_.emit('join',{code:codeI.value.trim(),name:name.value}));
+const info=el('div','',card),msg=el('div','',card);msg.style.color='#f2c230';
+const rd=b('جاهز',()=>io_.emit('ready')),st=b('ابدأ',()=>io_.emit('start'));rd.style.display=st.style.display='none';
+const others=new Map(),colors=new Map();
+const drop=id=>{const o=others.get(id);if(o){S.remove(o.g);others.delete(id)}};
+io_.on('err',t=>msg.textContent=t);
+io_.on('room',r=>{msg.textContent='';for(const e of[name,codeI,mk,jn])e.style.display='none';rd.style.display=r.started?'none':'';st.style.display=!r.started&&r.host===io_.id?'':'none';
+ info.textContent='';el('h2','الكود: '+r.code,info);el('div','اللاعيبة '+r.players.length+' / 15 (أقل عدد 5)',info);
+ for(const p of r.players){colors.set(p.id,p.color);el('div',p.name+(p.ready?' ✔':' …'),info)}
+ for(const id of others.keys())if(!r.players.some(p=>p.id===id))drop(id)});
+const AR={mafia:'المافيا',doctor:'الدكتور',detective:'المحقق',civilian:'مواطن'};
+io_.on('role',d=>{info.textContent='';rd.style.display=st.style.display='none';el('h2','دورك: '+AR[d.role],info);if(d.team.length)el('div','فريقك: '+d.team.join('، '),info);
+ P.position.set(Math.random()*8-4,0,9);b('يلا',e=>{box.style.display='none';e.target.remove()},info)});
+io_.on('pos',d=>{let o=others.get(d.id);if(!o){const g=makeChar(COATS[colors.get(d.id)||0],0xf2c230);g.position.set(d.x,0,d.z);S.add(g);others.set(d.id,o={g})}o.d=d});
+io_.on('gone',drop);io_.on('fix',d=>P.position.set(d.x,0,d.z));
+io_.on('disconnect',()=>{box.style.display='grid';msg.textContent='الاتصال فصل، حدّث الصفحة'});
+let n=0;setInterval(()=>io_.emit('move',{x:P.position.x,z:P.position.z,a:P.rotation.y}),100);
+(function f(){requestAnimationFrame(f);n+=.2;for(const{g,d}of others.values()){const dx=d.x-g.position.x,dz=d.z-g.position.z,w=Math.hypot(dx,dz)>.08?Math.sin(n)*.6:0;g.position.x+=dx*.25;g.position.z+=dz*.25;g.rotation.y=d.a;g.legs.forEach((l,i)=>l.rotation.x=i?-w:w)}})()})();
