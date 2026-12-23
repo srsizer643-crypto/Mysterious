@@ -3,6 +3,7 @@
 <title>MYSTERIOUS</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&family=Changa&display=swap">
 <meta name="claude:search" content="MYSTERIOUS is an early 3D exploration demo. Walk a cartoon city and enter a police station, with a joystick or WASD.">
+<script>window.ERR=[];addEventListener('error',e=>ERR.push((e.filename||'').split('/').pop()+':'+e.lineno+' '+(e.message||'')),true)</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1830;color:#fff;font-family:Changa,Cairo,system-ui,sans-serif;touch-action:none;user-select:none}
 canvas{display:block}
@@ -37,7 +38,7 @@ button{width:52px;height:52px;border:2px solid #e0b83a;border-radius:50%;backgro
 <div id="j"><div id="k"></div></div><div id="z"><button id="in" aria-label="قرّب">+</button><button id="out" aria-label="بعّد">−</button></div>
 <div class="p" id="pg">المهام 0/7</div><button class="b" id="go">ابدأ المهمة</button><div id="mg"><div id="card"><h3 id="mt" style="margin:0"></h3><div id="mh"></div><div id="area"></div><div id="hint" style="display:none;color:#f2c230;margin-bottom:8px"></div><button class="b" id="hb"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f2c230"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2zM9 20h6v2H9z"/></svg> تلميح</button> <button class="b" id="x">إغلاق</button></div></div>
 <button class="b" id="gear">القائمة</button>
-<div id="menu"><div class="mc" id="main"><h1>MYSTERIOUS</h1><div>لكل واحد سر</div><button class="b on" id="play">العب</button><button class="b" id="opt">الإعدادات</button></div>
+<div id="menu"><div class="mc" id="main"><h1>MYSTERIOUS</h1><small style="color:#8a8780">v6</small><div>لكل واحد سر</div><div id="diag" style="color:#ff8a80;font-size:14px;direction:ltr"></div><button class="b on" id="play">العب</button><button class="b" id="opt">الإعدادات</button></div>
 <div class="mc" id="sets" style="display:none"><h3 style="margin:0">الإعدادات</h3><div><button class="b" id="qh" style="width:auto">جودة عالية</button> <button class="b" id="ql" style="width:auto">جودة خفيفة</button></div>
 <label>الموسيقى <input type="range" id="mv" min="0" max="100"></label><label>المؤثرات <input type="range" id="sv" min="0" max="100"></label><div><button class="b" id="la" style="width:auto">العربية</button> <button class="b" id="le" style="width:auto">English</button></div><button class="b" id="back">رجوع</button></div></div>
 <div id="r">📱 لف الموبايل بالعرض</div>
@@ -234,7 +235,9 @@ const music=()=>{if(ac.state==='running'){const c=CHORDS[bar++%4];c.forEach(f=>t
 function volumes(){el('mv').value=cfg.m;el('sv').value=cfg.s;if(ac){mg.gain.value=cfg.m/100;fg.gain.value=cfg.s/100}}
 function quality(){const low=cfg.q==='low';R.setPixelRatio(low?.9:Math.min(devicePixelRatio,2));sun.castShadow=!low;for(const l of lamps)l.visible=!low;el('qh').className=low?'b':'b on';el('ql').className=low?'b on':'b';size()}
 function menu(show){paused=show;el('menu').style.display=show?'grid':'none';el('main').style.display='flex';el('sets').style.display='none';for(const c in keys)keys[c]=0;J.x=J.y=0}
-el('play').onclick=()=>{if(globalThis.openLobby){el('menu').style.display='none';openLobby()}else menu(false)};el('gear').onclick=()=>menu(true);
+el('play').onclick=()=>{if(globalThis.openLobby){el('menu').style.display='none';openLobby();return}
+const why=typeof io==='undefined'?'NO SERVER (socket.io not loaded)':![...document.scripts].some(q=>q.src.endsWith('/net.js'))?'server.js is old: net.js not added':'net.js did not start';
+el('diag').textContent='v6: '+why+' | '+(ERR.join(' | ')||'no script error')};el('gear').onclick=()=>menu(true);
 el('opt').onclick=()=>{el('main').style.display='none';el('sets').style.display='flex'};el('back').onclick=()=>menu(true);
 el('qh').onclick=()=>{cfg.q='high';quality();save()};el('ql').onclick=()=>{cfg.q='low';quality();save()};
 el('mv').oninput=e=>{cfg.m=+e.target.value;volumes();save()};el('sv').oninput=e=>{cfg.s=+e.target.value;volumes();save()};
